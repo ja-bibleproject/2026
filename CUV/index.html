@@ -475,7 +475,35 @@ out=out+nav+nav1
 out=out + "<br/><br/>"+ book_name +" " +chp+"<br/><br/>"
             for (j = 1; j <= Object.keys(CUV[scrpts[i][0]][scrpts[i][1]]).length; j++)
             {
-                out += "<sup><small>" + j + "</small></sup> <span class='ChiTxt'>" + CUV[scrpts[i][0]][scrpts[i][1]][j] + "</span>"
+
+ var obj= CUV[scrpts[i][0]][scrpts[i][1]][j] 
+ if (obj.indexOf('。')>0)
+ {
+  var objlen=obj.length;
+ //alert(obj.lastIndexOf('。')+" X "+objlen +" " +obj)
+  if (obj.lastIndexOf('。')>=objlen-10){
+  
+  obj+="<br/>" //add extra line break
+  if (scrpts[i][0]=='Psm'||scrpts[i][0]=='Pro')
+  	{obj+=""}
+  else
+  	{obj+="<br/>"}
+  
+  }
+   if (obj.lastIndexOf(')')>=objlen-10 && scrpts[i][0]=='Psm'){
+  
+  obj+="<br/>" //add extra line break
+  
+  
+  }//if )
+  } 
+
+ out += "<sup><small>" + j + "</small></sup> <span class='ChiTxt'>" + obj + "</span>"
+ 
+ 
+ 
+ 
+ 
             }
             out += "<br/><br/>"
 
