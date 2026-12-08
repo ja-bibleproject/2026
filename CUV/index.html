@@ -462,7 +462,7 @@ function showS(scrpts)
             if (chp < 100)
             {
                 chpcode = "0" + chpcode
-            }
+            } 
         }
         
         nav1 = nav1 + "<a href='https://www.ccbiblestudy.org/" + rootnm + "/" + bkcode + "CT" + chpcode + ".htm' target='_blank'>註解</a>"
@@ -476,27 +476,81 @@ out=out + "<br/><br/>"+ book_name +" " +chp+"<br/><br/>"
             for (j = 1; j <= Object.keys(CUV[scrpts[i][0]][scrpts[i][1]]).length; j++)
             {
 
- var obj= CUV[scrpts[i][0]][scrpts[i][1]][j] 
+var obj= CUV[scrpts[i][0]][scrpts[i][1]][j] 
+var objlen=obj.length;
  if (obj.indexOf('。')>0)
  {
+   obj=obj.replaceAll('。', '。<br/><br/>');
+  } //if circle full stop
+  
+ //詩歌類 
+ //． period add linebreak  
+ //。 circle add 2 linebreak
+ //(細拉) add linebreak
+ // remove bracket 裡的 linebreak
+if (scrpts[i][0]=='Psm'||scrpts[i][0]=='Pro'||scrpts[i][0]=='Son'||scrpts[i][0]=='Ecc') {
+
+objlen=obj.length;
+if (obj.indexOf('．')>0)
+  {
+     obj=obj.replaceAll('．', '．<br/>');
+   }//if period full stop
+objlen=obj.length;
+if (obj.indexOf('(細拉)')>0)
+ {
   var objlen=obj.length;
- //alert(obj.lastIndexOf('。')+" X "+objlen +" " +obj)
-  if (obj.lastIndexOf('。')>=objlen-10){
-  
-  obj+="<br/>" //add extra line break
-  if (scrpts[i][0]=='Psm'||scrpts[i][0]=='Pro')
-  	{obj+=""}
-  else
-  	{obj+="<br/>"}
-  
-  }
-   if (obj.lastIndexOf(')')>=objlen-10 && scrpts[i][0]=='Psm'){
-  
-  obj+="<br/>" //add extra line break
-  
-  
-  }//if )
-  } 
+var period=obj.indexOf('(細拉)');
+   obj= obj.slice(0, period) + "(細拉)<br/>" + obj.slice(period+4,objlen);
+}//if 細拉
+
+objlen=obj.length;
+
+} //Psalms or proverbs
+
+
+//-------- REMOVE <br> within brackets 
+if (obj.lastIndexOf(')')>0 ){
+//search last brackets in string
+var bra1=obj.lastIndexOf('(');
+var bra2=obj.lastIndexOf(')')+1;
+var subObj=obj.slice(bra1,bra2);
+if (subObj.lastIndexOf('<br/>')>0){
+
+  subObj=subObj.replaceAll('<br/>','');
+  objlen=obj.length;
+  obj=obj.slice(0,bra1)+subObj+obj.slice(bra2,objlen);
+} // if any bracket
+
+//another one? ---- 2nd round
+subObj=obj.slice(0,bra1);
+//alert("1 " + subObj)
+if (subObj.lastIndexOf(')')>0 && bra1>10){
+ bra1=subObj.lastIndexOf('(');
+ bra2=subObj.lastIndexOf(')')+1;
+ subObj=subObj.slice(bra1,bra2);
+ //alert("2 " + subObj)
+ if (subObj.lastIndexOf('<br/>')>0){
+    subObj=subObj.replaceAll('<br/>','');
+    //alert("3 " + subObj)
+    objlen=obj.length;
+    obj=obj.slice(0,bra1)+subObj+obj.slice(bra2,objlen);
+  } //if another bracket has br
+} // if theres another bracket
+
+} //--------- Remove <br> within brackets
+
+// ------ Bracket 前的<br/> 延至 bracket 後
+if (obj.lastIndexOf('。<br/><br/><span')>0 ){
+obj=obj.replaceAll('。<br/><br/><span','。<span');
+obj=obj.replaceAll('</span>','</span><br/><br/>');
+} //circle then bracket
+
+if (obj.lastIndexOf('。)')>0 ){
+obj=obj.replaceAll('。)','。)<br/><br/>');
+} //circle then bracket
+if (obj.lastIndexOf('．)')>0 ){
+obj=obj.replaceAll('．)','。)<br/>');
+} //period then bracket
 
  out += "<sup><small>" + j + "</small></sup> <span class='ChiTxt'>" + obj + "</span>"
  
