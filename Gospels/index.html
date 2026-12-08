@@ -1853,9 +1853,14 @@ if (obj.lastIndexOf('。)')>0 ){
 obj=obj.replaceAll('。)','。)<br/><br/>');
 } //circle then bracket
 if (obj.lastIndexOf('．)')>0 ){
-obj=obj.replaceAll('．)','。)<br/>');
+obj=obj.replaceAll('．)','．)<br/>');
 } //period then bracket
-  
+
+if (obj.lastIndexOf('。<br/><br/>』')>0 ){
+obj=obj.replaceAll('。<br/><br/>』','。』<br/><br/>');
+} //circle then bracket
+
+
 var theVerse="<span class='v_sup'>" + vv + "</span><span class='v_txt'>" + obj + "</span>"
 
 return theVerse;
