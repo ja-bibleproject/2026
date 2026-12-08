@@ -545,11 +545,15 @@ obj=obj.replaceAll('。<br/><br/><span','。<span');
 obj=obj.replaceAll('</span>','</span><br/><br/>');
 } //circle then bracket
 
+if (obj.lastIndexOf('。<br/><br/>』')>0 ){
+obj=obj.replaceAll('。<br/><br/>』','。』<br/><br/>');
+} //circle then bracket
+
 if (obj.lastIndexOf('。)')>0 ){
 obj=obj.replaceAll('。)','。)<br/><br/>');
 } //circle then bracket
 if (obj.lastIndexOf('．)')>0 ){
-obj=obj.replaceAll('．)','。)<br/>');
+obj=obj.replaceAll('．)','．)<br/>');
 } //period then bracket
 
  out += "<sup><small>" + j + "</small></sup> <span class='ChiTxt'>" + obj + "</span>"
