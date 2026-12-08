@@ -144,7 +144,7 @@ function eachRef(ref)
 
 out =out+ "<span id='span_cuv'>"
 
-  var bk_nm = ref[0];
+var bk_nm = ref[0];
 out += "<div class='blck'><b>" + CUV[bk_nm]['bk_c']  //book name
 //-----------------------------------------------------------------
 // Chapter A:x - C:y  -- XXX , 1,1,,4,30    ///////////////////////
@@ -332,10 +332,17 @@ obj=obj.replaceAll('</span>','</span><br/><br/>');
 if (obj.lastIndexOf('。)')>0 ){
 obj=obj.replaceAll('。)','。)<br/><br/>');
 } //circle then bracket
+
 if (obj.lastIndexOf('．)')>0 ){
-obj=obj.replaceAll('．)','。)<br/>');
+obj=obj.replaceAll('．)','．)<br/>');
 } //period then bracket
-  
+
+if (obj.lastIndexOf('。<br/><br/>』')>0 ){
+obj=obj.replaceAll('。<br/><br/>』','。』<br/><br/>');
+} //circle then bracket
+
+
+
 var theVerse="<span class='v_sup'>" + vv + "</span><span class='v_txt'>" + obj + "</span>"
 
 return theVerse;
