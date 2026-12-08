@@ -1644,6 +1644,8 @@ thisIndex = parseInt(event.target.id.substring(2, event.target.id.length))
 var liid = event.target.id
 
 out = "<span id='span_cuv'>"
+
+
 for (i = 0; i < ref.length; i++)
 {
    var bk_nm = ref[i][0];
@@ -1654,31 +1656,32 @@ out = out + " <span class='num'>" + ref[i][1] + "-" + ref[i][4] + "</span>&nbsp;
 
 for (j = ref[i][1]; j <= ref[i][4]; j++)
 {
-    //*each chapter J
+    //*each verse
     for (k = 1; k <= Object.keys(CUV[ref[i][0]][j]).length; k++)
     {
 out += "<span class='v_sup'>" + k + "</span><span class='v_txt'>" + CUV[ref[i][0]][j][k] + "</span>&nbsp;〗";
-    } //
     out += "<br/><br/>"
-}
-
+} // for each verse
+} //for each chapter
    } //if 5 param
 
    if (ref[i].length == 4) {  // several verses
 out = out + " <span class='num'>" + ref[i][1] + ":" + ref[i][2] + "-" + ref[i][3] + "</span>&nbsp;〗<div class='divider'></div>";
 for (j = ref[i][2]; j <= ref[i][3]; j++)
 {
-    out += "<span class='v_sup'>" + j + "</span><span class='v_txt'>" + CUV[ref[i][0]][ref[i][1]][j] + "</span>";
+//out += "<span class='v_sup'>" + j + "</span><span class='v_txt'>" + CUV[ref[i][0]][ref[i][1]][j] + "</span>";
+out+= print1v(ref[i][0],ref[i][1],j);
+
 }
   out += "<br/><br/>"
-   } // 4 param
+   } // 4 param - Several verses
 
    if (ref[i].length == 3) // one verse
    {
 out = out + " <span class='num'>" + ref[i][1] + ":" + ref[i][2] + "</span>&nbsp;〗<div class='divider'></div>";
-out += "<span class='v_sup'>" + ref[i][2] + "</span><span class='v_txt'>" + CUV[ref[i][0]][ref[i][1]][ref[i][2]] + "</span><br/><br/>";
-
-   } //3 param
+//out += "<span class='v_sup'>" + ref[i][2] + "</span><span class='v_txt'>" + CUV[ref[i][0]][ref[i][1]][ref[i][2]] + "</span><br/><br/>";
+   out+= print1v(ref[i][0],ref[i][1],ref[i][2]);
+   } //3 param - One verse
 
    if (ref[i].length == 2) // whole chapter
    {
@@ -1686,16 +1689,18 @@ out = out + " </b><span class='num'>" + ref[i][1] + "</span>&nbsp;〗<div class=
 
 for (j = 1; j <= Object.keys(CUV[ref[i][0]][ref[i][1]]).length; j++)
 {
-    out += "<span class='v_sup'>" + j + "</span><span class='v_txt'>" + CUV[ref[i][0]][ref[i][1]][j] + "</span><br/>";
+   // out += "<span class='v_sup'>" + j + "</span><span class='v_txt'>" + CUV[ref[i][0]][ref[i][1]][j] + "</span><br/>";
+    out+= print1v(ref[i][0],ref[i][1],j);
 }
 
-   }
+} //whole chapter
 }
 out = out + "</span>"
 $('#mapLoc').hide();
 $('#div_map').hide();
 $('#div_map').css('left', 0);
 }
+
 
 //2020 fix, track the current position
 $('span.inc').click(function()
@@ -1758,6 +1763,103 @@ else
 $('#div_map').css('left', 680);
 $('#div_map').show();
 }
+
+
+    
+function print1v(bk,ch,vv)
+{
+//var theVerse="<span class='v_sup'>" + vv + "</span><span class='v_txt'>" + CUV[bk][ch][vv] + "</span>"
+//return theVerse;
+var obj=CUV[bk][ch][vv];
+var objlen=obj.length;
+ if (obj.indexOf('。')>0)
+ {
+   obj=obj.replaceAll('。', '。<br/><br/>');
+  } //if circle full stop
+  
+ //詩歌類 
+ //． period add linebreak  
+ //。 circle add 2 linebreak
+ //(細拉) add linebreak
+ // remove bracket 裡的 linebreak
+if (bk=='Psm'||bk=='Pro'||bk=='Son'||bk=='Ecc') {
+
+//first line eg(大衛的詩。)
+/*
+if (j==1)
+{
+  if (obj.indexOf(')')>0 ){
+    var period=obj.indexOf(')')+1;
+    obj= obj.slice(0, period) + "<br/><br/>" + obj.slice(period);
+  } //if close bracket add linebreak
+}//if first line
+*/
+objlen=obj.length;
+if (obj.indexOf('．')>0)
+  {
+     obj=obj.replaceAll('．', '．<br/>');
+   }//if period full stop
+objlen=obj.length;
+if (obj.indexOf('(細拉)')>0)
+ {
+  var objlen=obj.length;
+var period=obj.indexOf('(細拉)');
+   obj= obj.slice(0, period) + "(細拉)<br/>" + obj.slice(period+4,objlen);
+}//if 細拉
+
+objlen=obj.length;
+
+} //Psalms or proverbs
+
+
+//-------- REMOVE <br> within brackets 
+if (obj.lastIndexOf(')')>0 ){
+//search last brackets in string
+var bra1=obj.lastIndexOf('(');
+var bra2=obj.lastIndexOf(')')+1;
+var subObj=obj.slice(bra1,bra2);
+if (subObj.lastIndexOf('<br/>')>0){
+
+  subObj=subObj.replaceAll('<br/>','');
+  objlen=obj.length;
+  obj=obj.slice(0,bra1)+subObj+obj.slice(bra2,objlen);
+} // if any bracket
+
+//another one? ---- 2nd round
+subObj=obj.slice(0,bra1);
+//alert("1 " + subObj)
+if (subObj.lastIndexOf(')')>0 && bra1>10){
+ bra1=subObj.lastIndexOf('(');
+ bra2=subObj.lastIndexOf(')')+1;
+ subObj=subObj.slice(bra1,bra2);
+ //alert("2 " + subObj)
+ if (subObj.lastIndexOf('<br/>')>0){
+    subObj=subObj.replaceAll('<br/>','');
+    //alert("3 " + subObj)
+    objlen=obj.length;
+    obj=obj.slice(0,bra1)+subObj+obj.slice(bra2,objlen);
+  } //if another bracket has br
+} // if theres another bracket
+
+} //--------- Remove <br> within brackets
+
+// ------ Bracket 前的<br/> 延至 bracket 後
+if (obj.lastIndexOf('。<br/><br/><span')>0 ){
+obj=obj.replaceAll('。<br/><br/><span','。<span');
+obj=obj.replaceAll('</span>','</span><br/><br/>');
+} //circle then bracket
+
+if (obj.lastIndexOf('。)')>0 ){
+obj=obj.replaceAll('。)','。)<br/><br/>');
+} //circle then bracket
+if (obj.lastIndexOf('．)')>0 ){
+obj=obj.replaceAll('．)','。)<br/>');
+} //period then bracket
+  
+var theVerse="<span class='v_sup'>" + vv + "</span><span class='v_txt'>" + obj + "</span>"
+
+return theVerse;
+} // print1v
 </script>
     
     </body>
